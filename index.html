@@ -228,6 +228,51 @@ a{color:inherit;text-decoration:none}
 .hero-top .blink{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px;animation:blink 1.6s infinite;vertical-align:middle}
 @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 12px var(--gold)}50%{opacity:0.3;box-shadow:0 0 4px var(--gold)}}
 .hero-bottom{display:flex;justify-content:space-between;align-items:flex-end;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.2em;color:var(--text-muted);text-transform:uppercase}
+
+/* hero 左下：下载按钮 + 信条 整体编组 */
+.hero-left{
+  display:flex;flex-direction:column;align-items:flex-start;gap:14px;
+  pointer-events:auto;max-width:580px;
+}
+
+/* PDF 下载按钮（克制版） */
+.hero-download{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:7px 14px;
+  border:1px solid rgba(201,169,106,0.35);
+  background:rgba(255,255,255,0.02);
+  border-radius:2px;
+  text-decoration:none;color:var(--text-dim);
+  transition:color .35s ease,border-color .35s ease,background .35s ease;
+}
+.hero-download:hover{
+  color:var(--text);
+  border-color:var(--gold-soft);
+  background:rgba(201,169,106,0.06);
+}
+.hd-icon{
+  width:14px;height:14px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);
+}
+.hd-icon svg{width:14px;height:14px}
+.hd-text{
+  font-family:'Noto Serif SC',serif;
+  font-size:12px;letter-spacing:0.08em;
+  line-height:1;
+  color:inherit;
+}
+.hd-arrow{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:12px;height:12px;flex:0 0 auto;
+  color:var(--gold);opacity:0.7;
+  transition:transform .35s ease,opacity .35s ease;
+}
+.hd-arrow svg{width:12px;height:12px}
+.hero-download:hover .hd-arrow{
+  transform:translateY(2px);
+  opacity:1;
+}
 .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:10px}
 .scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,transparent,var(--gold-soft));animation:line 2.2s ease-in-out infinite}
 @keyframes line{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.01%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
@@ -584,7 +629,22 @@ section{padding:120px 0;position:relative}
       </div>
     </div>
     <div class="hero-bottom">
-      <div class="hero-creed">
+      <div class="hero-left">
+        <a class="hero-download" href="曹英俊-简历.pdf" download="曹英俊-简历.pdf" aria-label="下载 PDF 简历">
+          <span class="hd-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 3v5h5"/>
+            </svg>
+          </span>
+          <span class="hd-text">下载 PDF 简历</span>
+          <span class="hd-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+          </span>
+        </a>
+        <div class="hero-creed">
         <div class="hc-quote">
           <span class="hc-mark">/*</span>
           代码只是载体，解决问题才是核心。
@@ -604,6 +664,7 @@ section{padding:120px 0;position:relative}
           <span class="hcs-cat">ops</span>
           <span class="hcs-val">Linux · Nginx · CDN</span>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -944,7 +1005,7 @@ section{padding:120px 0;position:relative}
         <span class="fc-key">EMAIL</span>
         <span class="fc-val">im@arcpi.cn</span>
       </a>
-      <div class="fc-item">
+      <div class="fc-item" id="copy-wechat" data-copy="arc-pi" role="button" tabindex="0" aria-label="复制微信号 arc-pi">
         <span class="fc-key">WECHAT</span>
         <span class="fc-val">arc-pi</span>
       </div>
@@ -1761,6 +1822,50 @@ section{padding:120px 0;position:relative}
   document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
 })();
 
+/* =====================================================
+ * 微信号一键复制
+ * ===================================================== */
+(function(){
+  const btn = document.getElementById('copy-wechat');
+  if(!btn) return;
+  const valEl = btn.querySelector('.fc-val');
+  const original = valEl ? valEl.textContent : 'arc-pi';
+  let resetTimer = null;
+
+  async function copy(){
+    const text = btn.getAttribute('data-copy') || original;
+    let ok = false;
+    try{
+      if(navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }else{
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }catch(e){ ok = false; }
+
+    if(valEl){
+      valEl.textContent = ok ? '已复制 ✓' : '复制失败';
+      valEl.style.color = ok ? 'var(--gold-soft)' : 'var(--crimson)';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        valEl.textContent = original;
+        valEl.style.color = '';
+      }, 1600);
+    }
+  }
+  btn.addEventListener('click', copy);
+  btn.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); copy(); }
+  });
+})();
 /* =====================================================
  * 自定义鼠标 · 圆环跟随 + 磁吸 + 延时
  * ===================================================== */
